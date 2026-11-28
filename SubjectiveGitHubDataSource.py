@@ -11,8 +11,19 @@ from subjective_abstract_data_source_package import SubjectiveDataSource
 from brainboost_data_source_logger_package.BBLogger import BBLogger
 
 
+def _app_home():
+    # The desktop app that runs this plugin exports its data folder:
+    # Subjective Desktop sets SUBJECTIVE_HOME (~/.subjective_desktop) and
+    # WorkTwins sets WORKTWINS_HOME (~/.worktwins).
+    return (
+        os.environ.get("SUBJECTIVE_HOME")
+        or os.environ.get("WORKTWINS_HOME")
+        or os.path.join(os.path.expanduser("~"), ".worktwins")
+    )
+
+
 def _mycode_config_path():
-    return os.path.join(os.path.expanduser("~"), ".worktwins", "mycode.json")
+    return os.path.join(_app_home(), "mycode.json")
 
 
 def _saved_github_connections():
@@ -125,7 +136,7 @@ def _list_repos(username, token):
 
 
 def _prepare_ssh(ssh_key):
-    key_dir = os.path.join(os.path.expanduser("~"), ".worktwins", "github-keys")
+    key_dir = os.path.join(_app_home(), "github-keys")
     os.makedirs(key_dir, mode=0o700, exist_ok=True)
     try:
         os.chmod(key_dir, 0o700)
